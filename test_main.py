@@ -1,9 +1,9 @@
-from indexing import (generate_lexicon, save_lexicon,
-                      generate_forward_index, generate_inverted_index)
+"""Build the 150-job sample, using either the repository or assignment layout."""
+from main import BASE, build_index
 
-dataset_path = "Dataset/sample_postings.csv"
 
-lexicon = generate_lexicon(dataset_path)
-save_lexicon(lexicon, "TestOutput/lexicon.json")
-generate_forward_index(dataset_path, lexicon, "TestOutput/forward_index.jsonl", "TestOutput/doc_metadata.json")
-generate_inverted_index("TestOutput/forward_index.jsonl", "TestOutput/inverted_index.jsonl")
+if __name__ == "__main__":
+    dataset_path = BASE / "Dataset" / "sample_postings.csv"
+    if not dataset_path.exists():
+        dataset_path = BASE / "sample_postings.csv"
+    build_index(dataset_path, BASE / "TestOutput")
