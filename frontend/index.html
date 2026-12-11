@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#161519" />
+        <meta
+            name="description"
+            content="A modern take on the newspaper job section. Search the job pages. Discover your next chapter." />
+        <title>searchspace — The Job Edition</title>
+        <link rel="stylesheet" href="styles.css" />
+    </head>
+    <body>
+        <div class="page">
+            <div class="press-tabs" id="categories" role="group" aria-label="Browse by field"></div>
+            <header class="masthead">
+                <div class="mast-left">
+                    <span class="small-label">THE CLASSIFIED ARCHIVE</span
+                    ><span class="mast-sub">Good work is worth finding.</span>
+                </div>
+                <a class="wordmark" href="#" aria-label="Searchspace home">searchspace</a>
+                <div class="mast-right">
+                    <span class="edition">THE JOB EDITION</span>
+                    <nav aria-label="Main">
+                        <button id="browse" class="text-button active">Browse</button
+                        ><button id="saved" class="text-button">Saved <span id="saved-count">0</span></button>
+                    </nav>
+                </div>
+            </header>
+            <div class="dateline">
+                <span id="edition-date"></span><span>A new way to read the job pages.</span
+                ><span>Search. Discover. Save.</span>
+            </div>
+            <main>
+                <section class="lead" id="lead">
+                    <div class="cover">
+                        <h1>
+                            <span class="headline-line">Your next chapter.</span
+                            ><span class="headline-panel">Find it here.</span>
+                        </h1>
+                        <form id="search-form" role="search">
+                            <div class="input-wrap">
+                                <svg
+                                    class="search-icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    aria-hidden="true">
+                                    <circle cx="10.5" cy="10.5" r="6.5" />
+                                    <path d="m16 16 4.5 4.5" /></svg
+                                ><label class="sr-only" for="query">Search postings</label
+                                ><input
+                                    id="query"
+                                    placeholder="Title, skill, or keyword"
+                                    role="combobox"
+                                    aria-expanded="false"
+                                    aria-autocomplete="list"
+                                    aria-controls="suggestions"
+                                    autocomplete="off" /><button
+                                    id="clear"
+                                    type="button"
+                                    aria-label="Clear search"
+                                    hidden>
+                                    ×
+                                </button>
+                                <ul id="suggestions" role="listbox" hidden></ul>
+                            </div>
+                            <button class="search-button" type="submit">Search</button>
+                        </form>
+                    </div>
+                </section>
+                <section id="listings" aria-label="Job listings">
+                    <div class="category-bar">
+                        <span class="listing-label">THE CLASSIFIEDS</span
+                        ><button id="filter-toggle" class="filter-toggle" aria-expanded="false" aria-controls="filters">
+                            Filters
+                            <svg
+                                viewBox="0 0 20 20"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.3"
+                                aria-hidden="true">
+                                <path d="M3 6h14M3 14h14M7 3v6M13 11v6" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="filters" hidden>
+                        <label
+                            >Location<select id="location">
+                                <option value="">All locations</option>
+                                <option>Islamabad</option>
+                                <option>Lahore</option>
+                                <option>Karachi</option>
+                                <option>Remote</option>
+                            </select></label
+                        ><label
+                            >Employment<select id="employment">
+                                <option value="">All types</option>
+                                <option>Full-time</option>
+                                <option>Contract</option>
+                                <option>Internship</option>
+                            </select></label
+                        ><label
+                            >Sort by<select id="sort">
+                                <option value="relevance">Relevance</option>
+                                <option value="title">Title A–Z</option>
+                                <option value="newest">Newest in sample</option>
+                            </select></label
+                        ><button id="reset-filters" class="text-button">Reset filters</button>
+                    </div>
+                    <div class="results-heading" id="results-heading" hidden>
+                        <h2 id="results-title"></h2>
+                        <span id="results-total" aria-live="polite"></span>
+                    </div>
+                    <div id="job-grid" class="job-grid"></div>
+                    <div class="pagination" id="pagination" aria-label="Pagination"></div>
+                </section>
+            </main>
+            <footer>
+                <span class="footer-brand">searchspace</span>
+            </footer>
+        </div>
+        <dialog id="posting-dialog" aria-labelledby="detail-title">
+            <div class="dialog-top">
+                <span class="eyebrow">THE JOB EDITION</span
+                ><button id="close-dialog" aria-label="Close posting">×</button>
+            </div>
+            <div id="posting-content"></div>
+        </dialog>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <script src="script.js"></script>
+    </body>
+</html>
