@@ -45,4 +45,30 @@ class Autocomplete:
                 if len(top) > limit: #remove the worst suggestion
                     top.pop()
 
+    @classmethod
+    def from_index(cls, data_folder, limit=5):
+        """Build from lexicon.json + inverted_index.jsonl.
+        A word's count is how many job postings contain it."""
+        data_folder = Path(data_folder)
+        with open(data_folder / "lexicon.json", encoding="utf-8") as f:
+            id_to_word = {i: w for w, i in json.load(f).items()} #reverses the lexicon(ID->word)
+        ac = cls(limit) #limit of 5
+        with open(data_folder / "inverted_index.jsonl", encoding="utf-8") as f:
+            for line in f:
+                record = json.loads(line)
+                ac.add(id_to_word[record["w"]], len(record["p"]) // 4) #word and document count
+        return ac
+
     
+    def suggest(self, text, limit=None): #takes the user's text
+        """Complete the LAST word of what the user typed."""
+        words = tokenize(text)
+        if not words:
+            return []
+        node = self.root
+        for letter in words[-1]:
+            node = node.children.get(letter)
+            if node is None:
+                return []
+        top = node.top
+        return [w for _, w in (top if limit is None else top[:limit])] #if no limit applied whole cache else takes only first limit enteries
