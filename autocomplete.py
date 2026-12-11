@@ -27,4 +27,22 @@ class Autocomplete:
         entry = (-total, word)  # negative as python sorts smaller values first
         limit = self.limit #limit in local variable for reuse
 
-       
+        node = self.root #start at beginning of word
+        for letter in word: #traverse each letter
+            child = node.children.get(letter)
+            if child is None:
+                child = TrieNode()
+                node.children[letter]=child #one new node created
+            node = child
+            top = node.top #five best compelte suggestions for node's prefix
+
+            for i, (_, w) in enumerate(top):  # delete word’s old entry before adding its updated count.
+                if w == word:
+                    del top[i]
+                    break
+            if len(top) < limit or entry < top[-1]:
+                insort(top, entry)  #insert while keeping list sorted
+                if len(top) > limit: #remove the worst suggestion
+                    top.pop()
+
+    
