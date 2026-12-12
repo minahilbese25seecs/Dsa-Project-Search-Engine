@@ -675,10 +675,7 @@ async function openPosting(id) {
         workType
     ].filter(Boolean).join(" / ");
 
-    headingText.append(
-        title,
-        el("p", "feature-byline", metadata)
-    );
+   headingText.append(title);
 
     const stamp = el("div", "wanted-stamp");
 

@@ -2116,7 +2116,7 @@ footer {
     justify-self: end;
     margin: 12px 8px 18px 0;
     transform: rotate(-8deg);
-    color: #e0dcd3;
+    color: var(--feature-accent, #e0dcd3);
     pointer-events: none;
     user-select: none;
 }
