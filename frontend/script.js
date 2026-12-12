@@ -422,6 +422,7 @@ function render() {
     matches.slice((page - 1) * pageSize, page * pageSize).forEach((j, i) => {
         const style = i % 6 === 1 ? " double" : i % 6 === 2 || i % 6 === 3 ? " filled" : "";
         const card = el("article", "job-card" + style);
+        card.dataset.category = j.category;
         card.append(el("div", "eyebrow", j.category.toUpperCase()));
         const title = el("button", "job-title", j.title);
         title.onclick = () => openPosting(j.id);
@@ -696,3 +697,134 @@ $("edition-date").textContent = new Intl.DateTimeFormat("en-GB", {
     month: "long",
     year: "numeric"
 }).format(new Date());
+
+
+(() => {
+    const dialog = document.getElementById("add-posting-dialog");
+    const form = document.getElementById("add-posting-form");
+    const category = document.getElementById("notice-category");
+    const submit = document.getElementById("publish-notice");
+    const error = document.getElementById("notice-error");
+
+    const colors = {
+        Engineering: "#62bddb",
+        Design: "#e791ad",
+        Data: "#e4d265",
+        Marketing: "#e9dfef",
+        Accounts: "#e7efdf"
+    };
+
+    let busy = false;
+
+    function updateCategoryColor() {
+        category.style.color = colors[category.value];
+    }
+
+    document.getElementById("add-posting-button").onclick = () => {
+        error.hidden = true;
+
+        if (!form.elements.posted_date.value) {
+            const today = new Date();
+
+            form.elements.posted_date.value = [
+                today.getFullYear(),
+                String(today.getMonth() + 1).padStart(2, "0"),
+                String(today.getDate()).padStart(2, "0")
+            ].join("-");
+        }
+
+        updateCategoryColor();
+        dialog.showModal();
+        document.body.classList.add("modal-open");
+    };
+
+    function closeForm() {
+        if (!busy) {
+            dialog.close();
+        }
+    }
+
+    document.getElementById("close-add-posting").onclick = closeForm;
+    document.getElementById("cancel-add-posting").onclick = closeForm;
+
+    category.onchange = updateCategoryColor;
+
+    dialog.addEventListener("cancel", event => {
+        if (busy) {
+            event.preventDefault();
+        }
+    });
+
+    dialog.addEventListener("close", () => {
+        document.body.classList.remove("modal-open");
+    });
+
+    form.onsubmit = async event => {
+        event.preventDefault();
+
+        if (busy || !form.reportValidity()) {
+            return;
+        }
+
+        const posting = Object.fromEntries(new FormData(form));
+        posting.views = Number(posting.views || 0);
+
+        busy = true;
+        submit.disabled = true;
+        submit.textContent = "Publishing…";
+        error.hidden = true;
+
+        try {
+            const response = await fetch("/api/postings", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(posting)
+            });
+
+            const contentType = response.headers.get("content-type") || "";
+
+            if (!contentType.includes("application/json")) {
+                throw new Error(
+                    "Publishing is not connected to the backend yet."
+                );
+            }
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.error || "The posting could not be added."
+                );
+            }
+
+            form.reset();
+            dialog.close();
+
+            document.dispatchEvent(
+                new CustomEvent("posting-added", {
+                    detail: result
+                })
+            );
+
+            const toast = document.getElementById("toast");
+
+            if (toast) {
+                toast.textContent = "Posting added successfully.";
+                toast.classList.add("visible");
+
+                setTimeout(() => {
+                    toast.classList.remove("visible");
+                }, 2500);
+            }
+        } catch (problem) {
+            error.textContent = problem.message;
+            error.hidden = false;
+        } finally {
+            busy = false;
+            submit.disabled = false;
+            submit.textContent = "Publish notice";
+        }
+    };
+})();

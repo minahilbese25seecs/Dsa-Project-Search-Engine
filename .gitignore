@@ -8,3 +8,15 @@ Output/
 venv/
 .venv/
 __pycache__/
+
+# Generated barrels
+barrels/
+
+# Python environments and cache
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Local secrets
+.env

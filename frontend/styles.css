@@ -1683,3 +1683,249 @@ footer {
 #close-dialog {
   color: var(--ivory);
 }
+
+/* Category colours and short straight accent lines */
+
+.job-card[data-category="Engineering"] {
+    --category-ink: #62bddb;
+}
+
+.job-card[data-category="Design"] {
+    --category-ink: #e791ad;
+}
+
+.job-card[data-category="Data"] {
+    --category-ink: #e4d265;
+}
+
+.job-card[data-category="Marketing"] {
+    --category-ink: #e9dfef;
+}
+
+.job-card[data-category="Accounts"] {
+    --category-ink: #e7efdf;
+}
+
+.job-card[data-category] > .eyebrow {
+    color: var(--category-ink, var(--ivory));
+}
+
+.job-card[data-category] > .job-title::after {
+    content: "";
+    display: block;
+    width: 70px;
+    height: 2px;
+    margin-top: 8px;
+    background: var(--category-ink, var(--ivory));
+}
+
+/* Add posting window */
+
+#add-posting-button {
+    padding: 7px 11px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ivory);
+    font: 14px var(--sans);
+    white-space: nowrap;
+}
+
+#add-posting-dialog {
+    width: min(760px, calc(100% - 24px));
+    max-height: 92vh;
+    padding: 22px 26px 26px;
+    border: 5px double #e0dcd3;
+    border-radius: 0;
+    background: #252628;
+    color: #e0dcd3;
+}
+
+#add-posting-dialog::backdrop {
+    background: #101112bd;
+    backdrop-filter: none;
+}
+
+.notice-masthead {
+    position: relative;
+    padding: 0 30px 16px;
+    border-bottom: 1px solid var(--rule);
+    text-align: center;
+    font: 12px Georgia, serif;
+    letter-spacing: 3px;
+}
+
+#close-add-posting {
+    position: absolute;
+    right: -4px;
+    top: -8px;
+    padding: 3px 6px;
+    border: 0;
+    background: transparent;
+    color: #e0dcd3;
+    font: 30px Arial, sans-serif;
+}
+
+.notice-heading {
+    padding: 16px 0 10px;
+    border-bottom: 5px double #e0dcd3;
+}
+
+.notice-heading h2 {
+    margin: 0 0 12px;
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 46px;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -1px;
+}
+
+.notice-heading p {
+    margin: 0;
+    padding: 8px 10px 3px;
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 40px;
+    font-weight: 500;
+    line-height: 1.05;
+    background: #e0dcd3;
+    color: #252628;
+}
+
+#add-posting-form {
+    display: grid;
+    gap: 17px;
+    padding-top: 20px;
+}
+
+.notice-field {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+}
+
+.notice-field > span {
+    font: 500 12px var(--sans);
+    letter-spacing: 1px;
+}
+
+.notice-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+}
+
+.notice-row > .notice-field + .notice-field {
+    position: relative;
+}
+
+.notice-row > .notice-field + .notice-field::before {
+    content: "";
+    position: absolute;
+    left: -15px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--rule);
+}
+
+#add-posting-form input,
+#add-posting-form select,
+#add-posting-form textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid #aaa69f;
+    border-radius: 0;
+    background-color: #222325;
+    color: #e0dcd3;
+    font: 16px/1.35 var(--sans);
+}
+
+#add-posting-form select {
+    padding-right: 34px;
+}
+
+#add-posting-form textarea {
+    min-height: 115px;
+    resize: vertical;
+}
+
+#add-posting-form input::placeholder,
+#add-posting-form textarea::placeholder {
+    color: #aaa69f;
+}
+
+#add-posting-form option {
+    background: #252628;
+    color: #e0dcd3;
+}
+
+.notice-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 23px;
+    padding-top: 17px;
+    border-top: 5px double #e0dcd3;
+}
+
+#cancel-add-posting {
+    padding: 10px 0;
+    border: 0;
+    background: transparent;
+    color: #e0dcd3;
+    font-size: 16px;
+}
+
+#publish-notice {
+    padding: 12px 20px;
+    border: 1px solid #d1bf59;
+    border-radius: 0;
+    background: #e4d265;
+    color: #252628;
+    font: 700 16px var(--sans);
+}
+
+#publish-notice:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#notice-error {
+    margin: 0;
+    color: #efb2b2;
+    font-size: 14px;
+}
+
+@media (max-width: 480px) {
+    #add-posting-dialog {
+        padding: 17px 15px 22px;
+    }
+
+    .notice-masthead {
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .notice-heading h2 {
+        font-size: 35px;
+    }
+
+    .notice-heading p {
+        font-size: 31px;
+    }
+
+    .notice-row {
+        gap: 18px;
+    }
+
+    .notice-row > .notice-field + .notice-field::before {
+        left: -10px;
+    }
+
+    #add-posting-button {
+        font-size: 11px;
+        padding: 5px 7px;
+    }
+}

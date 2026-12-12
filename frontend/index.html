@@ -24,6 +24,7 @@
                     <nav aria-label="Main">
                         <button id="browse" class="text-button active">Browse</button
                         ><button id="saved" class="text-button">Saved <span id="saved-count">0</span></button>
+                        <button id="add-posting-button" type="button"> Add posting</button>
                     </nav>
                 </div>
             </header>
@@ -129,6 +130,89 @@
             <div id="posting-content"></div>
         </dialog>
         <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <dialog id="add-posting-dialog" aria-labelledby="notice-heading">
+    <div class="notice-masthead">
+        SEARCHSPACE · THE JOB EDITION
+
+        <button id="close-add-posting" type="button"
+                aria-label="Close form">×</button>
+    </div>
+
+    <div class="notice-heading">
+        <h2 id="notice-heading">Place a job notice</h2>
+        <p>New classified</p>
+    </div>
+
+    <form id="add-posting-form">
+        <label class="notice-field">
+            <span>JOB TITLE</span>
+            <input name="title" placeholder="e.g. Python Developer"
+                   maxlength="200" required>
+        </label>
+
+        <div class="notice-row">
+            <label class="notice-field">
+                <span>COMPANY</span>
+                <input name="company" maxlength="200" required>
+            </label>
+
+            <label class="notice-field">
+                <span>LOCATION</span>
+                <input name="location" maxlength="200" required>
+            </label>
+        </div>
+
+        <div class="notice-row">
+            <label class="notice-field">
+                <span>CATEGORY</span>
+                <select name="category" id="notice-category">
+                    <option>Engineering</option>
+                    <option>Design</option>
+                    <option>Data</option>
+                    <option>Marketing</option>
+                    <option>Accounts</option>
+                </select>
+            </label>
+
+            <label class="notice-field">
+                <span>WORK TYPE</span>
+                <select name="work_type">
+                    <option>Full-time</option>
+                    <option>Part-time</option>
+                    <option>Contract</option>
+                    <option>Internship</option>
+                </select>
+            </label>
+        </div>
+
+        <label class="notice-field">
+            <span>DESCRIPTION</span>
+            <textarea name="description" rows="4"
+                      placeholder="Write the full job description…"
+                      maxlength="100000" required></textarea>
+        </label>
+
+        <div class="notice-row">
+            <label class="notice-field">
+                <span>POSTED DATE</span>
+                <input name="posted_date" type="date" required>
+            </label>
+
+            <label class="notice-field">
+                <span>VIEWS (OPTIONAL)</span>
+                <input name="views" type="number" min="0"
+                       max="1000000000" step="1" value="0">
+            </label>
+        </div>
+
+        <p id="notice-error" role="alert" hidden></p>
+
+        <div class="notice-actions">
+            <button id="cancel-add-posting" type="button">Cancel</button>
+            <button id="publish-notice" type="submit">Publish notice</button>
+        </div>
+    </form>
+</dialog>
         <script src="script.js"></script>
     </body>
 </html>
