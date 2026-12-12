@@ -1592,39 +1592,49 @@ footer {
   color: var(--ivory);
 }
 
-/* Category colours and short straight accent lines */
+/* Experience colours and short accent lines */
 
-.job-card[data-category="Engineering"] {
-    --category-ink: #62bddb;
+.job-card[data-experience="Internship"] {
+    --experience-ink: #62bddb;
 }
 
-.job-card[data-category="Design"] {
-    --category-ink: #e791ad;
+.job-card[data-experience="Entry level"] {
+    --experience-ink: #e791ad;
 }
 
-.job-card[data-category="Data"] {
-    --category-ink: #e4d265;
+.job-card[data-experience="Associate"] {
+    --experience-ink: #e4d265;
 }
 
-.job-card[data-category="Marketing"] {
-    --category-ink: #e9dfef;
+.job-card[data-experience="Mid-Senior level"] {
+    --experience-ink: #e9dfef;
 }
 
-.job-card[data-category="Accounts"] {
-    --category-ink: #e7efdf;
+.job-card[data-experience="Director"] {
+    --experience-ink: #e7efdf;
 }
 
-.job-card[data-category] > .eyebrow {
-    color: var(--category-ink, var(--ivory));
+.job-card[data-experience="Executive"] {
+    --experience-ink: #c8c6d6;
 }
 
-.job-card[data-category] > .job-title::after {
+.job-card[data-experience] > .eyebrow {
+    color: var(--experience-ink, var(--ivory));
+}
+
+.job-card[data-experience] > .job-title::after {
     content: "";
     display: block;
     width: 70px;
     height: 2px;
     margin-top: 8px;
-    background: var(--category-ink, var(--ivory));
+    background: var(--experience-ink, var(--ivory));
+}
+
+/* Colour for the seventh tab: Executive */
+
+.press-tabs .category:nth-child(7)::before {
+    background: #c8c6d6;
 }
 
 /* Add posting window */
@@ -2204,5 +2214,95 @@ footer {
 
     #posting-dialog .wanted-stamp {
         display: none;
+    }
+}
+
+/* Full-width opening followed by newspaper columns */
+
+#posting-dialog .feature-intro {
+    margin-bottom: 26px;
+}
+
+#posting-dialog .feature-columns {
+    column-count: 2;
+    column-gap: 32px;
+    column-rule: 1px solid #73736d;
+}
+
+#posting-dialog .feature-columns .feature-column-text {
+    margin: 0 0 18px;
+    color: #d8d4cc;
+    font-family: var(--serif, Georgia, serif);
+    font-size: 19px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    orphans: 3;
+    widows: 3;
+}
+
+/* Collapsible skills description */
+
+#posting-dialog .feature-skills {
+    margin-top: 28px;
+    border-top: 1px solid #73736d;
+    border-bottom: 1px solid #73736d;
+}
+
+#posting-dialog .feature-skills summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    list-style: none;
+    cursor: pointer;
+    font-family: var(--serif, Georgia, serif);
+    font-size: 25px;
+    color: #e0dcd3;
+}
+
+#posting-dialog .feature-skills summary::-webkit-details-marker {
+    display: none;
+}
+
+#posting-dialog .feature-skills summary::after {
+    content: "+";
+    font-family: var(--sans, Arial, sans-serif);
+    font-size: 24px;
+}
+
+#posting-dialog .feature-skills[open] summary::after {
+    content: "−";
+}
+
+#posting-dialog .feature-skills-text {
+    padding-bottom: 18px;
+    color: #d8d4cc;
+    font-family: var(--serif, Georgia, serif);
+    font-size: 19px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Application information beside the LinkedIn button */
+
+#posting-dialog .feature-application {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-left: auto;
+}
+
+#posting-dialog .feature-application-type {
+    color: #c7c3bb;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    #posting-dialog .feature-columns {
+        column-count: 1;
     }
 }

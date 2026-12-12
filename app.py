@@ -3,7 +3,6 @@ import hashlib
 import json
 import math
 import os
-import re
 from pathlib import Path
 
 from flask import Flask, jsonify, request
@@ -17,8 +16,6 @@ from search import SearchEngine
 
 BASE = Path(__file__).resolve().parent
 
-# Folder containing lexicon.json, doc_metadata.json,
-# inverted_index.jsonl and barrels/.
 DATA = Path(os.environ.get("DATA_DIR", str(BASE)))
 
 VECTORS = Path(
@@ -28,7 +25,6 @@ VECTORS = Path(
     )
 )
 
-# Must be the SAME CSV used to generate your current indexes.
 CSV_PATH = BASE / "sample_postings.csv"
 
 
@@ -46,7 +42,7 @@ MAX_QUERY_LENGTH = 300
 csv.field_size_limit(2**31 - 1)
 
 
-# ---------- LOAD INDEX AND AUTOCOMPLETE ----------
+# ---------- LOAD INDEX ----------
 
 if not (DATA / "barrels").exists():
     build_barrels(DATA)
@@ -81,66 +77,28 @@ def number(value):
         return 0
 
 
-# UI categories inferred from titles when the dataset has no category.
-# Unmatched postings remain available under All listings.
-CATEGORY_RULES = [
-    (
-        "Accounts",
-        r"\b(accountant|accounting|bookkeep\w*|payroll|auditor|"
-        r"accounts? (assistant|payable|receivable))\b"
-    ),
-    (
-        "Data",
-        r"\b(data|analytics|business analyst|statistician|"
-        r"machine learning)\b"
-    ),
-    (
-        "Design",
-        r"\b(design\w*|ux|ui)\b"
-    ),
-    (
-        "Marketing",
-        r"\b(marketing|seo|copywriter|social media)\b"
-    ),
-    (
-        "Engineering",
-        r"\b(engineer\w*|developer\w*|programmer\w*|software|"
-        r"devops|technician)\b"
-    )
-]
-
-CATEGORY_RULES = [
-    (name, re.compile(pattern, re.IGNORECASE))
-    for name, pattern in CATEGORY_RULES
-]
-
-
-def display_category(job):
-    category = str(job.get("category") or "").strip()
-
-    if category:
-        return category
-
-    title = str(job.get("title") or "")
-
-    for name, pattern in CATEGORY_RULES:
-        if pattern.search(title):
-            return name
-
-    return ""
+DETAIL_FIELDS = (
+    "formatted_experience_level",
+    "min_salary",
+    "max_salary",
+    "med_salary",
+    "currency",
+    "pay_period",
+    "remote_allowed",
+    "application_type",
+    "skills_desc"
+)
 
 
 def csv_lines(file):
-    """Decode physical lines while retaining accurate byte offsets."""
     for line in iter(file.readline, b""):
         yield line.decode("utf-8", errors="replace")
 
 
-# ---------- CONNECT CSV DESCRIPTIONS ----------
+# ---------- CSV RECORD LOCATIONS ----------
 
-# Only offsets are retained; full descriptions are read when opened.
+# Keep offsets in memory rather than every full description.
 csv_offsets = {}
-csv_columns = []
 
 if not CSV_PATH.is_file():
     raise FileNotFoundError(
@@ -159,7 +117,7 @@ with CSV_PATH.open("rb") as source:
 
     if "description" not in csv_columns:
         raise ValueError(
-            "The CSV must contain a 'description' column."
+            "The CSV must contain a description column."
         )
 
     count = 0
@@ -180,8 +138,8 @@ with CSV_PATH.open("rb") as source:
 
         if doc_id not in engine.jobs:
             raise ValueError(
-                "The CSV contains rows missing from the index. "
-                "Use the exact CSV used to build your indexes."
+                "CSV/index mismatch. Use the exact CSV "
+                "used to build your indexes."
             )
 
         row = dict(zip(csv_columns, values))
@@ -190,8 +148,8 @@ with CSV_PATH.open("rb") as source:
         identity_fields = [
             ("job_id", "job_id"),
             ("title", "title"),
-            ("company", "company_name"),
-            ("location", "location")
+            ("location", "location"),
+            ("company", "company_name")
         ]
 
         for metadata_field, csv_field in identity_fields:
@@ -206,8 +164,7 @@ with CSV_PATH.open("rb") as source:
             if indexed_value != csv_value:
                 raise ValueError(
                     f"CSV/index mismatch at document {doc_id}, "
-                    f"field '{metadata_field}'. "
-                    "Use the same CSV and row order as your index."
+                    f"field '{metadata_field}'."
                 )
 
         csv_offsets[doc_id] = offset
@@ -215,12 +172,19 @@ with CSV_PATH.open("rb") as source:
         job["type"] = (
             row.get("formatted_work_type")
             or job.get("type")
-            or job.get("work_type")
             or ""
         )
 
-        if row.get("category"):
-            job["category"] = row["category"]
+        for field in DETAIL_FIELDS:
+            job[field] = (row.get(field) or "").strip()
+
+        job["experience"] = job["formatted_experience_level"]
+
+        job["url"] = (
+            row.get("job_posting_url")
+            or job.get("url")
+            or ""
+        )
 
 
 for doc_id in engine.jobs:
@@ -230,8 +194,8 @@ for doc_id in engine.jobs:
 
     if doc_id not in csv_offsets and not update_file.exists():
         raise ValueError(
-            "The CSV has fewer records than the index. "
-            "Use the exact CSV used to build your indexes."
+            "The CSV is smaller than the indexed dataset. "
+            "Use the same CSV used to generate your indexes."
         )
 
 
@@ -243,7 +207,11 @@ csv_signature = (
 )
 
 for job in engine.jobs.values():
-    job["category"] = display_category(job)
+    job["experience"] = (
+        job.get("experience")
+        or job.get("formatted_experience_level")
+        or ""
+    )
 
     job["type"] = (
         job.get("type")
@@ -258,14 +226,17 @@ DATASET_ID = hashlib.sha256(
 
 
 def summary(doc_id, job):
-    """Small response for result cards; excludes full descriptions."""
     return {
         "id": doc_id,
         "doc_id": doc_id,
         "title": job.get("title") or "Untitled posting",
         "company": job.get("company") or "",
         "location": job.get("location") or "",
-        "category": display_category(job),
+        "experience": (
+            job.get("experience")
+            or job.get("formatted_experience_level")
+            or ""
+        ),
         "type": (
             job.get("type")
             or job.get("work_type")
@@ -342,6 +313,7 @@ def search():
 
         if page < 1:
             raise ValueError
+
     except ValueError:
         return jsonify(
             error="Page must be a positive integer."
@@ -354,7 +326,7 @@ def search():
             error="Invalid sorting option."
         ), 400
 
-    category = request.args.get("category", "")
+    experience = request.args.get("experience", "")
     location = request.args.get("location", "")
     employment = request.args.get("employment", "")
 
@@ -406,7 +378,13 @@ def search():
         ):
             continue
 
-        if category and display_category(job) != category:
+        job_experience = (
+            job.get("experience")
+            or job.get("formatted_experience_level")
+            or ""
+        )
+
+        if experience and job_experience != experience:
             continue
 
         if location and job.get("location") != location:
@@ -439,8 +417,6 @@ def search():
             )
         )
 
-    # Otherwise preserve the search engine's relevance ranking.
-
     total = len(results)
 
     total_pages = max(
@@ -466,7 +442,7 @@ def search():
     )
 
 
-# ---------- FULL POSTING DETAILS ----------
+# ---------- POSTING DETAILS ----------
 
 @app.get("/api/postings/<int:doc_id>")
 def posting(doc_id):
@@ -478,6 +454,7 @@ def posting(doc_id):
         ), 404
 
     result = summary(doc_id, job)
+
     description = job.get("description") or ""
 
     if not description and doc_id in csv_offsets:
@@ -491,8 +468,8 @@ def posting(doc_id):
         if current_signature != csv_signature:
             return jsonify(
                 error=(
-                    "The CSV changed while Flask was running. "
-                    "Match the CSV to the index and restart Flask."
+                    "The CSV changed. Match the CSV to "
+                    "the index and restart Flask."
                 )
             ), 503
 
@@ -507,6 +484,9 @@ def posting(doc_id):
 
         description = row.get("description") or ""
 
+    for field in DETAIL_FIELDS:
+        result[field] = job.get(field) or ""
+
     result.update(
         description=description,
         tasks=job.get("tasks") or [],
@@ -517,7 +497,7 @@ def posting(doc_id):
     return jsonify(result)
 
 
-# ---------- LOCAL DEVELOPMENT ----------
+# ---------- RUN ----------
 
 if __name__ == "__main__":
     app.run(
