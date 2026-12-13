@@ -233,6 +233,11 @@ function searchJobs(signal) {
         sort: $("sort").value
     });
 
+    params.set(
+    "semantic",
+    String($("semantic-search").checked)
+);
+
     if (experience !== "All listings") {
         params.set("experience", experience);
     }
@@ -1490,3 +1495,8 @@ start();
         }
     };
 })();
+
+$("semantic-search").addEventListener("change", () => {
+    page = 1;
+    render();
+});

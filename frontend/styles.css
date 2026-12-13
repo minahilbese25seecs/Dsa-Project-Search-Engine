@@ -1910,7 +1910,7 @@ footer {
     margin: 0 0 14px;
     color: #e0dcd3;
     font-family: var(--serif, Georgia, serif);
-    font-size: clamp(44px, 6.5vw, 88px);
+    font-size: clamp(36px, 4.5vw, 64px);
     font-weight: 500;
     line-height: 1.02;
     letter-spacing: -2px;
@@ -2305,4 +2305,30 @@ footer {
     #posting-dialog .feature-columns {
         column-count: 1;
     }
+}
+
+.job-card .job-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    width: 100%;
+    min-width: 0;
+}
+
+/* for adding a semantic search option*/
+.semantic-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.semantic-option input {
+    accent-color: var(--yellow);
 }
