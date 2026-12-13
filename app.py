@@ -7,24 +7,26 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request
 
+from add_posting import create_blueprint
 from autocomplete import Autocomplete
 from barrels import build_barrels
 from search import SearchEngine
 
 
 # ---------- PATHS ----------
+
 BASE = Path(__file__).resolve().parent
 
-DATA = BASE / "Output"
+DATA = Path(os.environ.get("DATA_DIR", str(BASE)))
 
-VECTORS = BASE / "job_vectors.txt"
+VECTORS = Path(
+    os.environ.get(
+        "VECTORS_PATH",
+        str(DATA / "job_vectors.txt")
+    )
+)
 
-CSV_PATH = BASE / "dataset" / "postings.csv"
-
-
-
-
-
+CSV_PATH = BASE / "sample_postings.csv"
 
 
 # ---------- FLASK ----------
@@ -64,6 +66,9 @@ for path in (DATA / "barrels" / "updates").glob("*.json"):
 
     for word_id in update["forward_record"]["t"][::4]:
         autocomplete.add(id_to_word[word_id], 1)
+
+
+app.register_blueprint(create_blueprint(engine, autocomplete))
 
 
 # ---------- HELPERS ----------

@@ -2,14 +2,11 @@
 *.csv
 !sample_postings.csv
 
-# full generated indexes (too big for GitHub)
+# full generated indexes(too big for GitHub)
 Output/
+TestOutput/
 
-venv/
-.venv/
-__pycache__/
-
-# Generated barrels
+# Generated barrels(also holds postings added through the app)
 barrels/
 
 # Python environments and cache
