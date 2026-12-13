@@ -1500,3 +1500,60 @@ $("semantic-search").addEventListener("change", () => {
     page = 1;
     render();
 });
+
+document.getElementById("posting-file-form")
+    .addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const form = event.currentTarget;
+        const button = form.querySelector("button");
+        const message = form.querySelector(".upload-message");
+
+        if (button.disabled || !form.reportValidity()) return;
+
+        const body = new FormData(form);
+
+        button.disabled = true;
+        button.textContent = "Indexing…";
+        message.textContent = "";
+
+        try {
+            const response = await fetch("/api/postings/upload", {
+                method: "POST",
+                body
+            });
+
+            const contentType =
+                response.headers.get("content-type") || "";
+
+            if (!contentType.includes("application/json")) {
+                throw new Error(
+                    `Upload route returned HTTP ${response.status}.`
+                );
+            }
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Upload failed.");
+            }
+
+            message.textContent =
+                `Added ${result.added.length} posting(s).`;
+
+            form.reset();
+
+            document.dispatchEvent(
+                new CustomEvent("posting-added", {
+                    detail: result
+                })
+            );
+
+        } catch (error) {
+            message.textContent = error.message;
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "Upload & index";
+        }
+    });

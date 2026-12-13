@@ -14,19 +14,13 @@ from search import SearchEngine
 
 
 # ---------- PATHS ----------
-
 BASE = Path(__file__).resolve().parent
 
-DATA = Path(os.environ.get("DATA_DIR", str(BASE)))
+DATA = BASE / "Output"
 
-VECTORS = Path(
-    os.environ.get(
-        "VECTORS_PATH",
-        str(DATA / "job_vectors.txt")
-    )
-)
+VECTORS = BASE / "job_vectors.txt"
 
-CSV_PATH = BASE / "sample_postings.csv"
+CSV_PATH = BASE / "dataset" / "postings.csv"
 
 
 # ---------- FLASK ----------

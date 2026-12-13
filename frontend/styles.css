@@ -2332,3 +2332,34 @@ footer {
 .semantic-option input {
     accent-color: var(--yellow);
 }
+
+.notice-file-upload {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+}
+
+.notice-file-upload input {
+    width: 100%;
+    padding: 12px;
+    background: #222325;
+    color: var(--ivory);
+    border: 1px solid var(--rule);
+    font: inherit;
+}
+
+.notice-file-upload button {
+    justify-self: end;
+    padding: 11px 18px;
+    border: 0;
+    background: var(--yellow);
+    color: var(--bg);
+    font: inherit;
+}
+
+.notice-file-upload .upload-message {
+    margin: 0;
+    font-size: 13px;
+}

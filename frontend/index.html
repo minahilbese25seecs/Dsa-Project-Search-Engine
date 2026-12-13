@@ -220,6 +220,21 @@
             <button id="publish-notice" type="submit">Publish notice</button>
         </div>
     </form>
+    <form id="posting-file-form" class="notice-file-upload">
+    <label class="notice-field">
+        <span>UPLOAD A JSON OR TXT FILE</span>
+
+        <input
+            name="file"
+            type="file"
+            accept=".json,.txt"
+            required
+        >
+    </label>
+
+    <button type="submit">Upload & index</button>
+    <p class="upload-message" role="status"></p>
+</form>
 </dialog>
         <script src="script.js"></script>
     </body>
