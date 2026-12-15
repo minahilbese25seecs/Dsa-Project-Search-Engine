@@ -287,11 +287,6 @@ The original link may stop working if the posting has expired or been removed.
 
 Click the cross in the posting window to return to the results.
 
-### Pagination
-
-Use the page controls below the results to move between pages.
-
-The application displays six postings per page.
 
 ## Adding new postings
 
@@ -436,86 +431,14 @@ New postings receive document IDs and forward records.
 
 The engine writes the required barrel updates, stores update receipts and makes the new content searchable. The autocomplete structure is updated as well.
 
-## Testing the project
 
-### Query response time
 
-1. Run the local application with the full dataset.
-2. Open Developer Tools using F12.
-3. Select **Network** and then **Fetch/XHR**.
-4. Submit a query.
-5. Select its `search` request.
-6. Open **Timing** and record the total duration.
-7. Repeat the test and record the query, semantic setting and dataset size.
 
-Test queries containing one, two, three, four and five words.
 
-| Test | Required target |
-| --- | --- |
-| One word query | Below 500 ms |
-| Five word query | Below 1,500 ms |
 
-Browser request duration does not include all frontend rendering time.
 
-Label local and deployed measurements separately. Deployed requests include internet latency.
 
-### Autocomplete speed
 
-1. Open **Network → Fetch/XHR**.
-2. Type a prefix without submitting a search.
-3. Select the corresponding `autocomplete` request.
-4. Open **Timing** and record the duration.
-
-The project requires suggestions to appear within 100 ms of each keystroke.
-
-Request duration alone does not prove this requirement. The complete delay also includes any frontend debounce and the time needed to display suggestions.
-
-### RAM usage
-
-1. Start the application with all 60,000 postings.
-2. Open Task Manager.
-3. Find the `python.exe` process running `app.py`.
-4. Run keyword and semantic queries.
-5. Record the memory usage and take a screenshot.
-
-The project limit for a dataset below 100,000 documents is 2 GB, including word vectors.
-
-Use **Peak working set** in the Details tab if reporting peak physical memory. A normal memory screenshot shows usage at that moment.
-
-### Search accuracy
-
-Choose a clear query and inspect the first ten results.
-
-Count how many are relevant to the intended job or skill.
-
-```text
-Precision at 10 = relevant results among the first ten / 10
-```
-
-With six results per page, inspect all six results on page one and the first four on page two.
-
-Use queries returning at least ten results. Keep the semantic setting consistent and record it.
-
-### Semantic search test
-
-1. Search with **Include related words** disabled.
-2. Record the results.
-3. Enable **Include related words**.
-4. Search for the same query again.
-5. Compare the results and explain any relevant additions.
-
-Use a query supported by the supplied vector file. Do not assume every query will produce different results.
-
-### Dynamic addition test
-
-1. Add a posting manually and search for it.
-2. Add another posting through JSON and search for it.
-3. Add another posting through plain text and search for it.
-4. Record how long each addition takes.
-5. Search from another tab during an addition.
-6. Restart the application and confirm that the added postings remain available.
-
-New document indexing must finish within one minute. Updates must not block searches.
 
 
 
