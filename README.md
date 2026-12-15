@@ -8,9 +8,6 @@ New postings can also be added through a form or uploaded as JSON and plain text
 
 The backend uses Python and Flask. The frontend uses HTML, CSS and JavaScript.
 
-## Live website
-
-https://searchspace-aha3grb2g4ete9cv.eastasia-01.azurewebsites.net/
 
 ## Main features
 
